@@ -30,7 +30,7 @@ Course page prefixes `[P]` and `[W]` mean Personal and Work. They provide contex
 
 ## Course/project archive control
 
-In the related `curriculum` database, add a checkbox property named `Archived`. Leave it unchecked for active courses/projects. Check it when a course or project is retired.
+In the related `curriculum` database, use a title prefix to mark archived entries: rename the curriculum/project title so it begins with the exact string `[Archived] ` (including the trailing space). Example: `[Archived] Post-Grad Notion Revamp`. Active entries have no `[Archived]` prefix. No extra checkbox property is needed.
 
 The worker must inspect the task's related `course` page(s) before AI classification or FlowSavvy scheduling:
 - If any related course/project has `Archived` checked, do not classify or schedule that task.
@@ -39,7 +39,7 @@ The worker must inspect the task's related `course` page(s) before AI classifica
 - Unarchiving a course makes its tasks eligible for a later manual AI Autofill run, but must not automatically schedule them merely because the checkbox was cleared.
 - Archiving a course must not delete tasks or cancel existing FlowSavvy tasks automatically. Cancellation is a separate, explicit future feature.
 
-Use an explicit checkbox rather than relying only on Notion's page-archive mechanism: it is visible, reversible, and can be read as ordinary database data through the integration.
+Use the title prefix rather than a separate checkbox: it is visible, reversible, and can be read from the related page title through the Notion API.
 
 ## Eisenhower policy
 
