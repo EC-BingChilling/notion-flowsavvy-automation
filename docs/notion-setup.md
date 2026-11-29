@@ -4,7 +4,7 @@ This documents the original workspace and how to adapt it. The implementation sh
 
 ## Original database
 
-Database: `Summer 2026 Master View`.
+Task database: `Summer 2026 Master View`.
 
 Existing properties observed:
 - `lecture/assignment` — title
@@ -16,7 +16,7 @@ Existing properties observed:
 
 Course page prefixes `[P]` and `[W]` mean Personal and Work. They provide context, not a FlowSavvy classification. For example, `Individual Tasks` can contain tasks for any category.
 
-## Automation properties
+## Automation properties on the task database
 
 | Name | Type | Purpose |
 |---|---|---|
@@ -27,6 +27,19 @@ Course page prefixes `[P]` and `[W]` mean Personal and Work. They provide contex
 | Depends On - FS | Self-relation | Prerequisites |
 | Required By - FS | Reciprocal relation | Tasks depending on this task |
 | AI Request - FS | Select | Not Requested, Pending, Processing, Needs Review, Complete, Error |
+
+## Course/project archive control
+
+In the related `curriculum` database, add a checkbox property named `Archived`. Leave it unchecked for active courses/projects. Check it when a course or project is retired.
+
+The worker must inspect the task's related `course` page(s) before AI classification or FlowSavvy scheduling:
+- If any related course/project has `Archived` checked, do not classify or schedule that task.
+- Set its `Automation Status - FS` to `Blocked` (or preserve a terminal/manual status) and record a clear reason in logs or a future user-facing note field.
+- If the task has no related course, this archive rule does not apply; evaluate the other eligibility rules.
+- Unarchiving a course makes its tasks eligible for a later manual AI Autofill run, but must not automatically schedule them merely because the checkbox was cleared.
+- Archiving a course must not delete tasks or cancel existing FlowSavvy tasks automatically. Cancellation is a separate, explicit future feature.
+
+Use an explicit checkbox rather than relying only on Notion's page-archive mechanism: it is visible, reversible, and can be read as ordinary database data through the integration.
 
 ## Eisenhower policy
 
@@ -46,7 +59,7 @@ Create a page button named `AI Autofill`, with an action to edit pages in the ma
 
 Set `AI Request - FS` to `Pending`.
 
-The button queues matching records, not merely visible rows. It does not execute an AI model. Blank AI Request values must first be initialized to Not Requested.
+The button queues matching records, not merely visible rows. It does not execute an AI model. Blank AI Request values must first be initialized to Not Requested. The worker independently checks the related course's `Archived` checkbox; the button does not need to duplicate that logic.
 
 ## Dependencies
 
@@ -54,4 +67,4 @@ Create a self-relation named `Depends On - FS` and reciprocal relation `Required
 
 ## Integration permissions
 
-Create a Notion internal integration and share only the required database(s). Use read access for task context and write access for the automation fields. Keep tokens and database IDs out of public source files.
+Share both the task database and related `curriculum` database with the Notion internal integration. Grant read access to both; grant write access only where the worker must update automation properties. Keep tokens and database IDs out of public source files.
