@@ -242,3 +242,8 @@ exports/
 # Editors
 .vscode/
 .idea/
+
+# Private local working notes (never publish)
+.local/
+.private/
+.session-context.md
