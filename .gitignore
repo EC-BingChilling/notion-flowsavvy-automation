@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local credentials and private configuration
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local model and private task data
+models/
+*.gguf
+data/private/
+exports/
+*.log
+
+# Editors
+.vscode/
+.idea/
