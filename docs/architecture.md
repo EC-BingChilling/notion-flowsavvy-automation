@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-- **Notion:** source of truth for tasks, project context, dependencies, AI request state, approval, and FlowSavvy task identity.
+- **Notion:** source of truth for tasks, course/project context, archive state, dependencies, AI request state, approval, and FlowSavvy task identity.
 - **Dashboard button:** queues matching task records by changing `AI Request - FS` to `Pending`. It does not execute Python.
 - **Windows Python worker:** polls pending requests, claims them safely, sends context to the local model, validates output, and writes suggestions back.
 - **LM Studio:** serves local inference. The current installed model is `openai/gpt-oss-20b`.
@@ -19,13 +19,22 @@ Failure path:
 
 After review, a separate explicit approval should permit scheduling. Do not equate Needs Review or AI Request Complete with scheduling approval.
 
+## Scheduling gate
+
+Before classification or scheduling, resolve the task's `course` relation against the related `curriculum` database:
+- If any related course/project has its explicit `Archived` checkbox checked, exclude the task from AI processing and FlowSavvy creation. Mark it Blocked with a reason.
+- A task with no related course is not blocked by this rule.
+- Clearing Archived does not automatically enqueue or schedule old tasks; a user must deliberately run AI Autofill again.
+- Archiving a course does not silently cancel tasks already created in FlowSavvy. Cancellation requires a separate explicit action.
+
 Scheduling:
-1. Validate explicit approval.
-2. Validate task eligibility, dependencies, destination, and duration.
-3. Confirm no FlowSavvy Task ID exists.
-4. Create the FlowSavvy task.
-5. Persist the returned FlowSavvy Task ID.
-6. Set Automation Status to Scheduled.
+1. Validate that the task and its parent course/project are active.
+2. Validate explicit approval.
+3. Validate task eligibility, dependencies, destination, and duration.
+4. Confirm no FlowSavvy Task ID exists.
+5. Create the FlowSavvy task.
+6. Persist the returned FlowSavvy Task ID.
+7. Set Automation Status to Scheduled.
 
 Completion sync maps FlowSavvy task IDs back to Notion and sets Automation Status to Done. This is future work.
 
@@ -41,4 +50,4 @@ Use task title, description, and project/course context. The `course` relation a
 
 ## Eligibility
 
-The user's Eisenhower policy includes Do First (Important + Urgent) and Schedule (Important + Not Urgent). Delegate and Eliminate are excluded by default. Dependencies, lifecycle state, destination, duration, and duplicate prevention are separate checks. Never let the model silently create dependency relations.
+The user's Eisenhower policy includes Do First (Important + Urgent) and Schedule (Important + Not Urgent). Delegate and Eliminate are excluded by default. Course/project archive state, dependencies, lifecycle state, destination, duration, and duplicate prevention are separate checks. Never let the model silently create dependency relations.
