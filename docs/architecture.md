@@ -22,7 +22,7 @@ After review, a separate explicit approval should permit scheduling. Do not equa
 ## Scheduling gate
 
 Before classification or scheduling, resolve the task's `course` relation against the related `curriculum` database:
-- If any related course/project has its explicit `Archived` checkbox checked, exclude the task from AI processing and FlowSavvy creation. Mark it Blocked with a reason.
+- If any related course/project title begins with the exact prefix `[Archived]`, exclude the task from AI processing and FlowSavvy creation. Mark it Blocked with a reason.
 - A task with no related course is not blocked by this rule.
 - Clearing Archived does not automatically enqueue or schedule old tasks; a user must deliberately run AI Autofill again.
 - Archiving a course does not silently cancel tasks already created in FlowSavvy. Cancellation requires a separate explicit action.
